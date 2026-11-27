@@ -18,8 +18,20 @@ jobs:
 
       - name: Unzip project
         run: |
-          mkdir -p project
-          unzip -q xianhua-android.zip -d project
+          python3 - <<'PY'
+          import os, zipfile
+          z = zipfile.ZipFile('xianhua-android.zip')
+          for name in z.namelist():
+              p = name.replace('\\', '/')
+              if p.endswith('/'):
+                  os.makedirs(os.path.join('project', p), exist_ok=True)
+                  continue
+              dest = os.path.join('project', p)
+              os.makedirs(os.path.dirname(dest), exist_ok=True)
+              with z.open(name) as src, open(dest, 'wb') as out:
+                  out.write(src.read())
+          print('extracted entries:', len(z.namelist()))
+          PY
 
       - name: Install Gradle 8.7
         run: |
